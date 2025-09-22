@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEKO Chatbot</title>
+<!-- Tailwind CSS for utility classes -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Marked.js for Markdown parsing -->
+<script src="https://cdn.jsdelivr.net/npm/marked@4.0.0/marked.min.js"></script>
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- jsPDF for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- html2canvas for capturing HTML as a canvas -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+    /* ------------------- CSS Variables for Themes ------------------- */
+    :root, .light-theme {
+        --bg-color: #f5f5dc;
+        --chat-container-bg: #e0e0e0;
+        --chat-header-bg: #cccccc;
+        --chat-header-text: #333333;
+        --chat-messages-bg: #f0f0f0;
+        --user-message-bg: #add8e6;
+        --bot-message-bg: #90ee90;
+        --text-color: #333333;
+        --input-bg: #ffffff;
+        --input-border: #d3d3d3;
+        --input-placeholder: #888888;
+        --send-button-bg: #6a5acd;
+        --send-button-hover: #584a9f;
+        --typing-indicator-bg: #d3d3d3;
+        --typing-indicator-text: #333333;
+        --action-button-bg: #e0e0e0;
+        --action-button-text: #333333;
+    }
+
+    .dark-theme {
+        --bg-color: #1a1a2e;
+        --chat-container-bg: #16213e;
+        --chat-header-bg: #0f3460;
+        --chat-header-text: #e94560;
+        --chat-messages-bg: #0e172a;
+        --user-message-bg: #e94560;
+        --bot-message-bg: #537fe7;
+        --text-color: #e0e0e0;
+        --input-bg: #16213e;
+        --input-border: #0f3460;
+        --input-placeholder: #888888;
+        --send-button-bg: #e94560;
+        --send-button-hover: #d43b52;
+        --typing-indicator-bg: #0f3460;
+        --typing-indicator-text: #e0e0e0;
+        --action-button-bg: #0f3460;
+        --action-button-text: #e0e0e0;
+    }
+    
+    .ocean-theme {
+        --bg-color: #001f3f;
+        --chat-container-bg: #003366;
+        --chat-header-bg: #005f90;
+        --chat-header-text: #ffffff;
+        --chat-messages-bg: #002d5c;
+        --user-message-bg: #4c91b5;
+        --bot-message-bg: #74b9ff;
+        --text-color: #e0f2ff;
+        --input-bg: #004d80;
+        --input-border: #005f90;
+        --input-placeholder: #a0c9e8;
+        --send-button-bg: #4c91b5;
+        --send-button-hover: #3d799b;
+        --typing-indicator-bg: #004d80;
+        --typing-indicator-text: #e0f2ff;
+        --action-button-bg: #005f90;
+        --action-button-text: #ffffff;
+    }
+
+    .forest-theme {
+        --bg-color: #1b5e20;
+        --chat-container-bg: #2e7d32;
+        --chat-header-bg: #388e3c;
+        --chat-header-text: #ffffff;
+        --chat-messages-bg: #1b5e20;
+        --user-message-bg: #a5d6a7;
+        --bot-message-bg: #c8e6c9;
+        --text-color: #0a3d0a;
+        --input-bg: #388e3c;
+        --input-border: #4caf50;
+        --input-placeholder: #888888;
+        --send-button-bg: #4caf50;
+        --send-button-hover: #388e3c;
+        --typing-indicator-bg: #388e3c;
+        --typing-indicator-text: #ffffff;
+        --action-button-bg: #388e3c;
+        --action-button-text: #ffffff;
+    }
+    
+    .sunset-theme {
+        --bg-color: #5d0f1c;
+        --chat-container-bg: #8c2738;
+        --chat-header-bg: #ab334b;
+        --chat-header-text: #ffe0b2;
+        --chat-messages-bg: #5d0f1c;
+        --user-message-bg: #ff6f61;
+        --bot-message-bg: #f9d77e;
+        --text-color: #331a00;
+        --input-bg: #ab334b;
+        --input-border: #ff6f61;
+        --input-placeholder: #ffe0b2;
+        --send-button-bg: #ff6f61;
+        --send-button-hover: #d3524b;
+        --typing-indicator-bg: #ab334b;
+        --typing-indicator-text: #fce4ec;
+        --action-button-bg: #ab334b;
+        --action-button-text: #ffe0b2;
+    }
+
+    .cyberpunk-theme {
+        --bg-color: #0b1a2e;
+        --chat-container-bg: #1e3a5a;
+        --chat-header-bg: #2d5581;
+        --chat-header-text: #ff007f;
+        --chat-messages-bg: #0b1a2e;
+        --user-message-bg: #00e5ff;
+        --bot-message-bg: #ff007f;
+        --text-color: #e6e6e6;
+        --input-bg: #1e3a5a;
+        --input-border: #00e5ff;
+        --input-placeholder: #a0c9e8;
+        --send-button-bg: #00e5ff;
+        --send-button-hover: #00aacc;
+        --typing-indicator-bg: #2d5581;
+        --typing-indicator-text: #e6e6e6;
+        --action-button-bg: #2d5581;
+        --action-button-text: #ff007f;
+    }
+
+
+    /* ------------------- Global Styles ------------------- */
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body { 
+        font-family: 'Inter', sans-serif; 
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        display: flex; 
+        flex-direction: column;
+        justify-content: center; 
+        align-items: center; 
+        min-height: 100vh;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .chat-container { 
+        width: 100%; 
+        max-width: 640px;
+        height: 100%;
+        min-height: 300px;
+        display: flex; 
+        flex-direction: column; 
+        background-color: var(--chat-container-bg);
+        border-radius: 1.5rem; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        overflow: hidden; 
+        transition: background-color 0.3s;
+        position: relative;
+    }
+
+    .chat-header { 
+        background-color: var(--chat-header-bg);
+        color: var(--chat-header-text);
+        padding: 1.25rem 1.5rem;
+        text-align: center; 
+        font-size: 1.6rem; 
+        font-weight: bold; 
+        border-top-left-radius: 1.5rem; 
+        border-top-right-radius: 1.5rem; 
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        position: relative;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .chat-header::before {
+        content: '🤖';
+        font-size: 1.2em;
+    }
+    
+    .header-actions {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        right: 1.5rem;
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .theme-selector {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        left: 1.5rem;
+    }
+
+    .theme-selector select {
+        background-color: var(--chat-header-bg);
+        color: var(--chat-header-text);
+        border: 1px solid var(--input-border);
+        border-radius: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+    }
+
+    .theme-button {
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--text-color);
+        transition: color 0.3s;
+        border: none;
+        background: transparent;
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+    }
+    
+    .chat-messages { 
+        flex-grow: 1; 
+        overflow-y: auto; 
+        padding: 1rem; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 0.75rem; 
+        background-color: var(--chat-messages-bg);
+        transition: background-color 0.3s;
+    }
+
+    /* Scrollbar Styling for Webkit browsers (Chrome, Safari) */
+    .chat-messages::-webkit-scrollbar {
+        width: 8px;
+    }
+    .chat-messages::-webkit-scrollbar-track {
+        background: var(--chat-messages-bg);
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+        background-color: var(--send-button-bg);
+        border-radius: 4px;
+        border: 2px solid var(--chat-messages-bg);
+    }
+
+    .message-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .bot-message-wrapper {
+        align-items: flex-start;
+    }
+
+    .message { 
+        max-width: 85%;
+        padding: 0.85rem 1.1rem;
+        border-radius: 1.2rem;
+        word-wrap: break-word; 
+        line-height: 1.4;
+        font-size: 0.95rem;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        transition: background-color 0.3s, color 0.3s;
+        position: relative;
+    }
+
+    .user-message { 
+        background-color: var(--user-message-bg);
+        color: var(--text-color);
+        align-self: flex-end; 
+        border-bottom-right-radius: 0.5rem;
+    }
+
+    .bot-message { 
+        background-color: var(--bot-message-bg);
+        color: var(--text-color);
+        align-self: flex-start; 
+        border-bottom-left-radius: 0.5rem;
+    }
+
+    .bot-message pre, .bot-message code {
+        background-color: rgba(0,0,0,0.2);
+        color: var(--text-color);
+        padding: 0.5rem;
+        border-radius: 0.5rem;
+        overflow-x: auto;
+    }
+    
+    .message-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.25rem;
+    }
+
+    .bot-message-wrapper .message-actions {
+        align-self: flex-start;
+    }
+
+    .user-message-wrapper .message-actions {
+        align-self: flex-end;
+    }
+
+    .action-button {
+        background-color: var(--action-button-bg);
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.25rem 0.5rem;
+        cursor: pointer;
+        color: var(--action-button-text);
+        opacity: 0.8;
+        transition: opacity 0.2s, background-color 0.3s, color 0.3s;
+        font-size: 0.8rem;
+    }
+
+    .action-button:hover {
+        opacity: 1;
+    }
+
+    .chat-input-form { 
+        display: flex; 
+        padding: 1rem; 
+        background-color: var(--chat-container-bg);
+        border-bottom-left-radius: 1.5rem; 
+        border-bottom-right-radius: 1.5rem; 
+        gap: 0.6rem;
+        align-items: center;
+        transition: background-color 0.3s;
+    }
+
+    .chat-input { 
+        flex-grow: 1; 
+        padding: 0.8rem 1.2rem;
+        border-radius: 9999px; 
+        border: 1px solid var(--input-border);
+        background-color: var(--input-bg);
+        color: var(--text-color);
+        outline: none; 
+        transition: border-color 0.3s, box-shadow 0.3s, background-color 0.3s, color 0.3s; 
+        font-size: 0.9rem;
+    }
+
+    .chat-input::placeholder {
+        color: var(--input-placeholder);
+    }
+    
+    .chat-input:focus { 
+        border-color: var(--send-button-bg); 
+        box-shadow: 0 0 0 2px rgba(106, 90, 205, 0.5);
+    }
+
+    .send-button { 
+        padding: 0.8rem 1.6rem;
+        background-color: var(--send-button-bg);
+        color: white; 
+        border: none; 
+        border-radius: 9999px; 
+        cursor: pointer; 
+        transition: background-color 0.3s, transform 0.2s; 
+        font-weight: bold;
+        flex-shrink: 0;
+    }
+
+    .send-button:hover { background-color: var(--send-button-hover); transform: translateY(-1px); }
+    .send-button:disabled { background-color: #b0b0b0; cursor: not-allowed; transform: none; }
+
+    /* Typing indicator styling and animation */
+    .typing-indicator {
+        align-self: flex-start;
+        background-color: var(--typing-indicator-bg);
+        color: var(--typing-indicator-text);
+        padding: 0.85rem 1.1rem;
+        border-radius: 1.2rem;
+        border-bottom-left-radius: 0.5rem;
+        font-style: italic;
+        margin-top: 0.75rem;
+        animation: pulse 1.5s infinite;
+        transition: background-color 0.3s, color 0.3s;
+    }
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    /* Resize handle styling */
+    .resize-handle {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 10px;
+        cursor: ns-resize;
+        background: transparent;
+        z-index: 10;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    .resize-handle::after {
+        content: '';
+        display: block;
+        width: 40px;
+        height: 4px;
+        background-color: var(--chat-header-bg);
+        border-radius: 2px;
+        transition: background-color 0.3s;
+    }
+    .resize-handle:hover::after {
+        background-color: var(--send-button-bg);
+    }
+
+    /* Timestamp styling */
+    .timestamp {
+        font-size: 0.75rem;
+        color: var(--text-color);
+        opacity: 0.6;
+        margin-top: 0.25rem;
+        user-select: none;
+    }
+
+    .user-message-wrapper .timestamp {
+        align-self: flex-end;
+    }
+
+    .bot-message-wrapper .timestamp {
+        align-self: flex-start;
+    }
+
+    /* Global class to disable text selection during resizing */
+    .no-select {
+        user-select: none;
+    }
+
+    /* Media query for smaller screens (e.g., phones) */
+    @media (max-width: 640px) {
+        body {
+            align-items: flex-start;
+            justify-content: flex-start;
+            min-height: 100vh;
+        }
+        .chat-container {
+            width: 100vw;
+            height: 100vh;
+            border-radius: 0;
+            max-height: 100vh;
+        }
+        .chat-header {
+            font-size: 1.3rem;
+            padding: 1rem;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+        .chat-messages {
+            padding: 0.75rem;
+            gap: 0.6rem;
+        }
+        .message {
+            max-width: 90%;
+            font-size: 0.88rem;
+            padding: 0.7rem 0.9rem;
+        }
+        .chat-input-form {
+            padding: 0.75rem;
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+        .chat-input {
+            padding: 0.6rem 1rem;
+            font-size: 0.85rem;
+        }
+        .send-button {
+            padding: 0.6rem 1.2rem;
+            font-size: 0.85rem;
+        }
+        /* Hide resize handle on mobile */
+        .resize-handle {
+            display: none;
+        }
+        
+        /* New styling to handle virtual keyboard on mobile */
+        .keyboard-active {
+            height: 100vh;
+            overflow: hidden; /* Prevent body from scrolling */
+        }
+
+        .keyboard-active .chat-messages {
+            height: calc(100vh - 8rem); /* Adjust based on header and input bar height */
+            transition: height 0.3s ease-out;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="chat-container" id="chat-container">
+    <div class="chat-header">
+        <div class="theme-selector">
+            <label for="theme-select" class="sr-only">Choose a theme</label>
+            <select id="theme-select">
+                <option value="light-theme">Default</option>
+                <option value="dark-theme">Dark Mode</option>
+                <option value="ocean-theme">Ocean</option>
+                <option value="forest-theme">Forest</option>
+                <option value="sunset-theme">Sunset</option>
+                <option value="cyberpunk-theme">Cyberpunk</option>
+            </select>
+        </div>
+        TEKO Chatbot
+        <div class="header-actions">
+            <button id="pdf-export-button" class="action-button" title="Export as PDF">
+                <i class="fas fa-file-pdf"></i>
+            </button>
+            <button id="image-export-button" class="action-button" title="Export as Image">
+                <i class="fas fa-image"></i>
+            </button>
+            <button id="clear-button" class="action-button" title="Clear conversation">
+                <i class="fas fa-trash"></i>
+            </button>
+        </div>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <form class="chat-input-form" id="chat-form">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Type your message...">
+        <button type="submit" id="send-button" class="send-button">Send</button>
+    </form>
+    <div class="resize-handle" id="resize-handle"></div>
+</div>
+
+<script>
+// ------------------- Global Variables & DOM Elements -------------------
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-input');
+const chatMessages = document.getElementById('chat-messages');
+const sendButton = document.getElementById('send-button');
+const chatContainer = document.getElementById('chat-container');
+const resizeHandle = document.getElementById('resize-handle');
+const themeSelect = document.getElementById('theme-select');
+const clearButton = document.getElementById('clear-button');
+const pdfExportButton = document.getElementById('pdf-export-button');
+const imageExportButton = document.getElementById('image-export-button');
+
+// State variables
+let typingIndicator = null;
+const apiKey = "AIzaSyDwAduy3dmLMUIKIxFUD_wb3UsUArB50AY";
+const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+// New state for continuous conversation
+let chatHistory = [];
+const systemPrompt = "You are a friendly, helpful, and conversational assistant named TEKO. You are a conversational AI that remembers past messages in this chat. Keep your responses concise and to the point. When asked a factual question, use Google Search to get the most up-to-date information.";
+let isBotResponding = false;
+
+// ------------------- Utility Functions -------------------
+
+// Displays a message in the chat interface. Handles markdown for bot messages and actions.
+function displayMessage(text, sender) {
+    const messageWrapper = document.createElement('div');
+    messageWrapper.classList.add('message-wrapper', sender === 'bot' ? 'bot-message-wrapper' : 'user-message-wrapper');
+
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+    messageDiv.innerHTML = marked.parse(text);
+
+    const timestampDiv = document.createElement('span');
+    timestampDiv.classList.add('timestamp');
+    timestampDiv.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    messageWrapper.appendChild(messageDiv);
+
+    if (sender === 'bot') {
+        const actionsDiv = document.createElement('div');
+        actionsDiv.classList.add('message-actions');
+
+        // Copy button
+        const copyButton = document.createElement('button');
+        copyButton.classList.add('action-button');
+        copyButton.innerHTML = '<i class="fas fa-copy"></i>';
+        copyButton.title = "Copy message";
+        copyButton.onclick = () => {
+            const tempInput = document.createElement('textarea');
+            document.body.appendChild(tempInput);
+            tempInput.value = text;
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            copyButton.innerHTML = '<i class="fas fa-check"></i>';
+            setTimeout(() => copyButton.innerHTML = '<i class="fas fa-copy"></i>', 2000);
+        };
+        actionsDiv.appendChild(copyButton);
+
+        messageWrapper.appendChild(actionsDiv);
+    }
+    
+    messageWrapper.appendChild(timestampDiv);
+    chatMessages.appendChild(messageWrapper);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Manages the loading state and typing indicator visibility
+function setLoading(isLoading) {
+    isBotResponding = isLoading;
+    sendButton.disabled = isLoading;
+    chatInput.disabled = isLoading;
+    pdfExportButton.disabled = isLoading;
+    imageExportButton.disabled = isLoading;
+
+    if (isLoading) {
+        sendButton.innerText = 'Sending...';
+        if (!typingIndicator) {
+            typingIndicator = document.createElement('div');
+            typingIndicator.classList.add('typing-indicator');
+            typingIndicator.innerText = 'TEKO is typing...';
+            chatMessages.appendChild(typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    } else {
+        sendButton.innerText = 'Send';
+        if (typingIndicator) {
+            typingIndicator.remove();
+            typingIndicator = null;
+        }
+    }
+}
+
+// ------------------- Theme Management -------------------
+function applyTheme(themeName) {
+    document.body.classList.remove('light-theme', 'dark-theme', 'ocean-theme', 'forest-theme', 'sunset-theme', 'cyberpunk-theme');
+    document.body.classList.add(themeName);
+    localStorage.setItem('selectedTheme', themeName);
+    themeSelect.value = themeName;
+}
+
+// Event listener for theme selection
+themeSelect.addEventListener('change', (e) => {
+    applyTheme(e.target.value);
+});
+
+// Apply saved theme on page load
+document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('selectedTheme') || 'light-theme';
+    applyTheme(savedTheme);
+});
+
+// ------------------- API Connector Logic (Google Search Grounding) -------------------
+function getSearchPayload(query) {
+    return {
+        contents: [{ parts: [{ text: query }] }],
+        tools: [{ "google_search": {} }],
+        systemInstruction: {
+            parts: [{ text: systemPrompt }]
+        }
+    };
+}
+
+async function checkAndHandleAPIRequest(userQuery) {
+    const query = userQuery.toLowerCase();
+    const isSearchQuery = query.includes('weather') || query.includes('news') || query.includes('wikipedia') || query.includes('who is');
+
+    if (isSearchQuery) {
+        setLoading(true);
+        try {
+            const payload = getSearchPayload(userQuery);
+            const response = await fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.error?.message || `API call failed with status ${response.status}.`);
+            }
+
+            const result = await response.json();
+            const text = result.candidates?.[0]?.content?.parts?.[0]?.text || "Could not retrieve information.";
+            displayMessage(text, 'bot');
+        } catch (error) {
+            console.error("API Connector Error:", error);
+            displayMessage(`An error occurred: ${error.message}`, 'bot');
+        } finally {
+            setLoading(false);
+            chatInput.focus();
+        }
+        return true;
+    }
+    return false;
+}
+
+// ------------------- Export Functions -------------------
+async function exportToPDF() {
+    const element = chatMessages;
+    
+    // Temporarily disable overflow to capture full content
+    const originalOverflow = element.style.overflowY;
+    element.style.overflowY = 'visible';
+
+    const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: true
+    });
+    
+    // Restore overflow after capturing
+    element.style.overflowY = originalOverflow;
+
+    const imgData = canvas.toDataURL('image/png');
+    const pdf = new jspdf.jsPDF({
+        orientation: 'p',
+        unit: 'px',
+        format: [canvas.width, canvas.height]
+    });
+    
+    pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+    pdf.save('teko-chat.pdf');
+}
+
+async function exportToImage() {
+    const element = chatMessages;
+    
+    // Temporarily disable overflow to capture full content
+    const originalOverflow = element.style.overflowY;
+    element.style.overflowY = 'visible';
+
+    const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        logging: true
+    });
+
+    // Restore overflow after capturing
+    element.style.overflowY = originalOverflow;
+
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = 'teko-chat.png';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// ------------------- Main Event Listener -------------------
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const userQuery = chatInput.value.trim();
+    if (!userQuery) return;
+
+    // Check for API key
+    if (!apiKey) {
+        displayMessage("Oops! It looks like you haven't set up your API key. Please open the file and replace 'const apiKey = \"\";' with your actual Gemini API key.", 'bot');
+        chatInput.value = '';
+        return;
+    }
+
+    if (userQuery.length > 500) {
+        displayMessage("Please keep your messages under 500 characters for a quicker response.", 'bot');
+        chatInput.value = '';
+        return;
+    }
+
+    chatInput.value = '';
+    
+    // Add user message to chat history
+    chatHistory.push({ role: "user", parts: [{ text: userQuery }] });
+    displayMessage(userQuery, 'user');
+
+    // Check for API Connector requests first
+    if (await checkAndHandleAPIRequest(userQuery)) {
+        return;
+    }
+
+    setLoading(true);
+    
+    // Create the full payload with chat history
+    const payload = {
+        contents: chatHistory,
+        systemInstruction: {
+            parts: [{ text: systemPrompt }]
+        },
+        generationConfig: {
+            temperature: 0.7,
+            topP: 0.9,
+            topK: 40
+        }
+    };
+
+    try {
+        const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error?.message || `API call failed with status ${response.status}.`);
+        }
+        
+        const result = await response.json();
+        const fullText = result.candidates?.[0]?.content?.parts?.[0]?.text || "I'm sorry, I couldn't generate a response.";
+        
+        displayMessage(fullText, 'bot');
+        chatHistory.push({ role: "model", parts: [{ text: fullText }] });
+
+    } catch (error) {
+        console.error("Chatbot API Error:", error);
+        displayMessage(`An error occurred: ${error.message || 'Please check your API key and network.'}`, 'bot');
+    } finally {
+        setLoading(false);
+        chatInput.focus();
+    }
+});
+
+// Event listener for the "Clear Conversation" button
+clearButton.addEventListener('click', () => {
+    chatHistory = [];
+    chatMessages.innerHTML = '';
+    displayMessage("Hello! I am TEKO, your AI assistant. I can now connect to external APIs and change themes! Try asking for the weather, news, or a simple question.", 'bot');
+});
+
+// Event listeners for the new export buttons
+pdfExportButton.addEventListener('click', exportToPDF);
+imageExportButton.addEventListener('click', exportToImage);
+
+
+// ------------------- Resizable & Mobile Functionality -------------------
+let isResizing = false;
+
+resizeHandle.addEventListener('mousedown', (e) => {
+    isResizing = true;
+    document.body.classList.add('no-select');
+});
+
+document.addEventListener('mousemove', (e) => {
+    if (!isResizing) return;
+
+    const newHeight = window.innerHeight - e.clientY;
+
+    if (newHeight >= 300) {
+        chatContainer.style.height = `${newHeight}px`;
+    }
+});
+
+document.addEventListener('mouseup', () => {
+    isResizing = false;
+    document.body.classList.remove('no-select');
+});
+
+function handleIOSViewport() {
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+        document.querySelector('.chat-container').style.height = '100vh';
+    }
+}
+window.addEventListener('load', handleIOSViewport);
+window.addEventListener('orientationchange', handleIOSViewport);
+
+// Handle virtual keyboard on mobile
+chatInput.addEventListener('focus', () => {
+    if (window.innerWidth <= 640) {
+        document.body.classList.add('keyboard-active');
+        // Scroll to the bottom after a short delay to account for keyboard animation
+        setTimeout(() => {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }, 300);
+    }
+});
+
+chatInput.addEventListener('blur', () => {
+    if (window.innerWidth <= 640) {
+        document.body.classList.remove('keyboard-active');
+    }
+});
+
+displayMessage("Hello! I am TEKO, your AI assistant. I can now connect to external APIs and change themes! Try asking for the weather, news, or a simple question.", 'bot');
+</script>
+
+</body>
+</html>
